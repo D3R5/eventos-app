@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+expo-env.d.ts
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+*.log
+*.jks
+*.keystore
+*.p12
+*.key
+*.mobileprovision

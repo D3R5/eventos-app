@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Eventos",
+    "slug": "eventos-app",
+    "scheme": "eventos-app",
+    "version": "0.1.0",
+    "platforms": ["android", "ios"],
+    "plugins": ["expo-router"]
+  }
+}
