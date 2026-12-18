@@ -12,7 +12,7 @@ npm run check
 npm start
 ```
 
-En PowerShell, usa `npm.cmd` si la política de ejecución bloquea `npm.ps1`. `npm run android` abre la app en un dispositivo o emulador Android configurado. `npm run ios` requiere macOS y un simulador iOS configurado. Para abrirla con Expo Go, usa una versión compatible con SDK 58. La ruta inicial se muestra vacía hasta que se integre la interfaz.
+En la terminal de vs code o en powershell, usa `npm.cmd` si la política de ejecución bloquea `npm.ps1`. `npm run android` abre la app en un dispositivo o emulador Android configurado. `npm run ios` requiere macOS y un simulador iOS configurado. Para abrirla con Expo Go, usa una versión compatible con SDK 58. La ruta inicial se muestra vacía hasta que se integre la interfaz.
 
 `npm run check` ejecuta TypeScript sin emitir archivos y la comprobación de compatibilidad de Expo. Esta última puede consultar el servicio de Expo por red.
 
