@@ -12,15 +12,17 @@ npm run check
 npm start
 ```
 
-En la terminal de vs code o en powershell, usa `npm.cmd` si la política de ejecución bloquea `npm.ps1`. `npm run android` abre la app en un dispositivo o emulador Android configurado. `npm run ios` requiere macOS y un simulador iOS configurado. Para abrirla con Expo Go, usa una versión compatible con SDK 58. La ruta inicial se muestra vacía hasta que se integre la interfaz.
+En la terminal de vs code o en powershell, usa `npm.cmd` si la política de ejecución bloquea `npm.ps1`. `npm run android` abre la app en un dispositivo o emulador Android configurado. `npm run ios` requiere macOS y un simulador iOS configurado. Para abrirla con Expo Go, usa una versión compatible con SDK 58. Con los servicios simulados, inicia sesión con `organizador@example.test` / `eventos-demo` o registra una cuenta nueva.
 
-`npm run check` ejecuta TypeScript sin emitir archivos y la comprobación de compatibilidad de Expo. Esta última puede consultar el servicio de Expo por red.
+`npm run check` ejecuta TypeScript sin emitir archivos y la comprobación de compatibilidad de Expo. Esta última puede consultar el servicio de Expo por red. `npm run check:contrast` comprueba que los colores del tema cumplan el contraste de WCAG 2.2 AA.
 
 ## Estructura
 
 | Carpeta | Contenido |
 | --- | --- |
-| `src/app/` | Entrada temporal y layout base de Expo Router. Aquí se integrarán las rutas del equipo. |
+| `src/app/` | Rutas de Expo Router: inicio de sesión, pestañas, detalle y formularios. Ver [docs/INTERFAZ.md](docs/INTERFAZ.md). |
+| `src/features/` | Pantallas y lógica de interfaz por funcionalidad (eventos, sesión). |
+| `src/ui/` | Tema visual y componentes reutilizables accesibles. |
 | `src/contracts/` | Tipos, interfaces y errores compartidos. |
 | `src/services/` | Punto de importación de los servicios y adaptadores simulados. |
 | `docs/` | Enunciado, división del equipo y documentación de los contratos. |
