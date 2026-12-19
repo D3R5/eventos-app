@@ -4,7 +4,21 @@
     "slug": "eventos-app",
     "scheme": "eventos-app",
     "version": "0.1.0",
-    "platforms": ["android", "ios"],
-    "plugins": ["expo-router"]
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "plugins": [
+      "expo-router"
+    ],
+    "ios": {
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "es",
+        "CFBundleLocalizations": [
+          "es"
+        ]
+      }
+    },
+    "userInterfaceStyle": "light"
   }
 }
