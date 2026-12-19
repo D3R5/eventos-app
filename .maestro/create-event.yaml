@@ -1,0 +1,101 @@
+appId: com.eventosapp.mobile
+name: Crear evento con foto y ubicación
+---
+# Flujo principal (criterio 9): login -> crear evento -> publicar.
+# - Concede permisos para que cámara/galería y GPS no muestren diálogos del sistema.
+# - addMedia precarga una imagen del repo en la galería del emulador para el paso de foto.
+#   El selector de fotos es una UI del sistema operativo: el "point" final puede necesitar
+#   ajuste según la versión de Android del emulador (ver docs/INFORME_ENDERSON.md).
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+
+- runFlow:
+    when:
+      visible: "Continue|Continuar"
+    commands:
+      - tapOn: "Continue|Continuar"
+      - waitForAnimationToEnd
+      - back
+
+- extendedWaitUntil:
+    visible: "Inicia sesión"
+    timeout: 60000
+- assertVisible: "Inicia sesión"
+- tapOn:
+    id: "login-email"
+- inputText: "organizador@example.test"
+- tapOn:
+    id: "login-password"
+- inputText: "eventos-demo"
+- hideKeyboard
+- tapOn: "Iniciar sesión"
+- assertVisible: "Crear evento"
+
+- tapOn: "Crear evento"
+- assertVisible: "Publicar evento"
+
+# 1) Datos básicos
+- tapOn:
+    id: "event-title"
+- inputText: "Evento de prueba E2E"
+- hideKeyboard
+- tapOn:
+    id: "event-description"
+- inputText: "Evento creado por la prueba automatizada de Maestro."
+- hideKeyboard
+
+# 2) Categoría
+- scrollUntilVisible:
+    element:
+      text: "Tecnología"
+    direction: DOWN
+- tapOn: "Tecnología"
+
+# 3) Lugar
+- scrollUntilVisible:
+    element:
+      id: "event-location"
+    direction: DOWN
+- tapOn:
+    id: "event-location"
+- inputText: "Santiago, Chile"
+- hideKeyboard
+
+# 4) Ubicación (GPS). El emulador entrega una posición simulada al conceder el permiso.
+- scrollUntilVisible:
+    element:
+      text: "Usar mi ubicación"
+    direction: DOWN
+- tapOn: "Usar mi ubicación"
+- assertVisible: 'Latitud -?[0-9]+\.[0-9]+, longitud -?[0-9]+\.[0-9]+'
+
+# 5) Foto desde la galería (imagen precargada con addMedia).
+- addMedia:
+    - docs/capturas/01-eventos.jpg
+- scrollUntilVisible:
+    element:
+      text: "Galería"
+    direction: DOWN
+- tapOn: "Galería"
+# Selector de medios del sistema (Android 13+): esperar la cuadrícula y tocar la primera miniatura.
+- extendedWaitUntil:
+    visible: "Photos|Fotos|Recent|Recientes"
+    timeout: 20000
+- tapOn:
+    point: "25%,33%"
+- assertVisible: "Quitar foto"
+
+# 6) Publicar: la foto se comprime en el cliente y se sube al guardar; luego abre el detalle.
+- scrollUntilVisible:
+    element:
+      text: "Publicar evento"
+    direction: DOWN
+- tapOn: "Publicar evento"
+- extendedWaitUntil:
+    visible: "Evento de prueba E2E"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Asistiré"
+    timeout: 15000

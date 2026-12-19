@@ -1,0 +1,49 @@
+appId: com.eventosapp.mobile
+name: Asistir a un evento
+---
+# Flujo principal (criterio 9): login -> abrir detalle -> Asistir -> validar asistencia.
+- launchApp:
+    clearState: true
+
+- runFlow:
+    when:
+      visible: "Continue|Continuar"
+    commands:
+      - tapOn: "Continue|Continuar"
+      - waitForAnimationToEnd
+      - back
+
+- extendedWaitUntil:
+    visible: "Inicia sesión"
+    timeout: 60000
+- assertVisible: "Inicia sesión"
+- tapOn:
+    id: "login-email"
+- inputText: "organizador@example.test"
+- tapOn:
+    id: "login-password"
+- inputText: "eventos-demo"
+- hideKeyboard
+- tapOn: "Iniciar sesión"
+- assertVisible: "Crear evento"
+- extendedWaitUntil:
+    visible: "Encuentro de tecnología"
+    timeout: 20000
+
+# Abrir el evento precargado por el mock.
+- tapOn: "Encuentro de tecnología"
+- extendedWaitUntil:
+    visible: "Asistiré"
+    timeout: 20000
+
+# Asistencia optimista: el botón cambia de inmediato y se confirma con la API.
+- tapOn: "Asistiré"
+- assertVisible: "Cancelar asistencia"
+- assertVisible: "Tú estás anotado"
+
+# Al volver, la tarjeta de la lista refleja la asistencia.
+- back
+- assertVisible: "Crear evento"
+- extendedWaitUntil:
+    visible: "Asistirás"
+    timeout: 20000

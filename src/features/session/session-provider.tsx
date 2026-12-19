@@ -1,6 +1,7 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { AuthSession, LoginInput, RegisterInput, RegistrationResult } from '@/contracts';
+import { clearCachePrefix } from '@/lib/cache';
 import { services } from '@/services';
 
 type SessionContextValue = {
@@ -52,8 +53,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    // Al cerrar sesión se borra la caché local de ese usuario para que otra cuenta no la lea.
+    const current = await services.auth.getSession().catch(() => null);
     await services.auth.logout();
     setSession(null);
+    if (current) await clearCachePrefix(`u:${current.user.id}:`);
   }, []);
 
   const value = useMemo(

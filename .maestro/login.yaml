@@ -1,0 +1,35 @@
+appId: com.eventosapp.mobile
+name: Login con la cuenta demo
+---
+# Flujo principal (criterio 9): iniciar sesión con la cuenta ficticia del contrato.
+# La cuenta y su contraseña son datos de prueba de docs/API_CONTRACT.md, no secretos.
+- launchApp:
+    clearState: true
+
+# En builds de desarrollo puede aparecer una vez el aviso del menú de desarrollador.
+- runFlow:
+    when:
+      visible: "Continue|Continuar"
+    commands:
+      - tapOn: "Continue|Continuar"
+      - waitForAnimationToEnd
+      - back
+
+- extendedWaitUntil:
+    visible: "Inicia sesión"
+    timeout: 60000
+- assertVisible: "Inicia sesión"
+- tapOn:
+    id: "login-email"
+- inputText: "organizador@example.test"
+- tapOn:
+    id: "login-password"
+- inputText: "eventos-demo"
+- hideKeyboard
+- tapOn: "Iniciar sesión"
+
+# Ya autenticado: pantalla de eventos con el evento precargado del mock.
+- assertVisible: "Crear evento"
+- extendedWaitUntil:
+    visible: "Encuentro de tecnología"
+    timeout: 20000

@@ -1,9 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { AccessibilityInfo } from 'react-native';
 
+import { EventAttachments } from '@/features/events/event-attachments';
 import { EventForm, toEventInput, valuesFromEvent, type EventFormValues } from '@/features/events/event-form';
+import { cacheUpdatedEvent } from '@/features/events/event-cache';
 import { useEvent } from '@/features/events/use-event';
 import { useSession } from '@/features/session/session-provider';
+import { resolvePhotoPath } from '@/lib/photo';
 import { services } from '@/services';
 import { StateView } from '@/ui/state-view';
 
@@ -41,7 +44,10 @@ export default function EditEventScreen() {
   }
 
   const save = async (values: EventFormValues) => {
-    await services.events.update(event.id, toEventInput(values));
+    const input = toEventInput(values);
+    input.photoPath = await resolvePhotoPath(input.photoPath);
+    const updated = await services.events.update(event.id, input);
+    await cacheUpdatedEvent(session?.user.id ?? null, updated);
     AccessibilityInfo.announceForAccessibility('Cambios guardados.');
     router.back();
   };
@@ -54,6 +60,9 @@ export default function EditEventScreen() {
       submitLabel="Guardar cambios"
       onSubmit={save}
       onCancel={() => router.back()}
+      renderAttachments={(values, update) => (
+        <EventAttachments values={values} update={update} existingPhotoUrl={event.photoUrl} />
+      )}
     />
   );
 }

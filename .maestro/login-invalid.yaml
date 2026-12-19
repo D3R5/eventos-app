@@ -1,0 +1,31 @@
+appId: com.eventosapp.mobile
+name: Login rechaza credenciales inválidas
+---
+# Prueba negativa de autenticación: el error del contrato INVALID_CREDENTIALS se muestra
+# y la app permanece en la pantalla de inicio de sesión.
+- launchApp:
+    clearState: true
+
+- runFlow:
+    when:
+      visible: "Continue|Continuar"
+    commands:
+      - tapOn: "Continue|Continuar"
+      - waitForAnimationToEnd
+      - back
+
+- extendedWaitUntil:
+    visible: "Inicia sesión"
+    timeout: 60000
+- assertVisible: "Inicia sesión"
+- tapOn:
+    id: "login-email"
+- inputText: "organizador@example.test"
+- tapOn:
+    id: "login-password"
+- inputText: "clave-incorrecta"
+- hideKeyboard
+- tapOn: "Iniciar sesión"
+
+- assertVisible: "El correo o la contraseña son incorrectos."
+- assertVisible: "Iniciar sesión"

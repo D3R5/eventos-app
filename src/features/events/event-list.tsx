@@ -100,6 +100,18 @@ export function EventList({ state, header, empty }: EventListProps) {
               {state.total === 1 ? '1 evento encontrado' : `${state.total} eventos encontrados`}
             </Text>
           )}
+          {state.status === 'ready' && state.fromCache && (
+            <View
+              style={styles.cacheBanner}
+              accessibilityLanguage={A11Y_LANGUAGE}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+            >
+              <Text style={styles.cacheBannerText}>
+                Mostrando datos guardados. Se actualizará al recuperar la conexión.
+              </Text>
+            </View>
+          )}
           {state.status === 'ready' && state.error && (
             <View style={styles.banner} accessibilityLanguage={A11Y_LANGUAGE} accessibilityRole="alert">
               <Text style={styles.bannerText}>{state.error}</Text>
@@ -173,6 +185,15 @@ const styles = StyleSheet.create({
   },
   bannerText: {
     color: colors.danger,
+    fontSize: font.body,
+  },
+  cacheBanner: {
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+  },
+  cacheBannerText: {
+    color: colors.text,
     fontSize: font.body,
   },
   separator: {

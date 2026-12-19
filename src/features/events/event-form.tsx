@@ -152,6 +152,7 @@ export function EventForm({ initialValues, isNew, submitLabel, onSubmit, onCance
         <Section title="Información">
           <TextField
             label="Título"
+            testID="event-title"
             value={values.title}
             onChangeText={(title) => update({ title })}
             error={errors.title}
@@ -165,6 +166,7 @@ export function EventForm({ initialValues, isNew, submitLabel, onSubmit, onCance
           <TextField
             ref={descriptionRef}
             label="Descripción"
+            testID="event-description"
             value={values.description}
             onChangeText={(description) => update({ description })}
             error={errors.description}
@@ -226,6 +228,7 @@ export function EventForm({ initialValues, isNew, submitLabel, onSubmit, onCance
           <TextField
             ref={locationRef}
             label="Lugar"
+            testID="event-location"
             value={values.location}
             onChangeText={(location) => update({ location })}
             error={errors.location}

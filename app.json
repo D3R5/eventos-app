@@ -9,15 +9,32 @@
       "ios"
     ],
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "La app usa tus fotos para agregar una imagen al evento.",
+          "cameraPermission": "La app usa la cámara para tomar la foto del evento."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "La app usa tu ubicación para registrar dónde será el evento."
+        }
+      ]
     ],
     "ios": {
+      "bundleIdentifier": "com.eventosapp.mobile",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "es",
         "CFBundleLocalizations": [
           "es"
         ]
       }
+    },
+    "android": {
+      "package": "com.eventosapp.mobile"
     },
     "userInterfaceStyle": "light"
   }

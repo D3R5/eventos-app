@@ -1,0 +1,90 @@
+appId: com.eventosapp.mobile
+name: Permisos denegados no bloquean el formulario
+---
+# Prueba negativa de periféricos (criterio 3): con todos los permisos denegados,
+# cámara, galería y GPS muestran un mensaje claro y el formulario sigue utilizable.
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+
+- runFlow:
+    when:
+      visible: "Continue|Continuar"
+    commands:
+      - tapOn: "Continue|Continuar"
+      - waitForAnimationToEnd
+      - back
+
+- extendedWaitUntil:
+    visible: "Inicia sesión"
+    timeout: 60000
+- assertVisible: "Inicia sesión"
+- tapOn:
+    id: "login-email"
+- inputText: "organizador@example.test"
+- tapOn:
+    id: "login-password"
+- inputText: "eventos-demo"
+- hideKeyboard
+- tapOn: "Iniciar sesión"
+- assertVisible: "Crear evento"
+
+- tapOn: "Crear evento"
+- scrollUntilVisible:
+    element:
+      text: "Tomar foto"
+    direction: DOWN
+
+# Cámara denegada: mensaje y sin bloquear el formulario.
+- tapOn: "Tomar foto del evento con la cámara"
+- extendedWaitUntil:
+    visible: "Don.t allow|No permitir|Sin permiso para usar la cámara.*"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Don.t allow|No permitir"
+    commands:
+      - tapOn: "Don.t allow|No permitir"
+- assertVisible: "Sin permiso para usar la cámara. Actívalo en los ajustes del teléfono o elige una foto de la galería."
+
+# Galería: en Android 13+ se abre el selector del sistema (no requiere permiso global);
+# en versiones anteriores se deniega el permiso y se muestra el mensaje.
+- tapOn: "Elegir foto del evento desde la galería"
+- extendedWaitUntil:
+    visible: "Don.t allow|No permitir|Photos|Fotos|Sin permiso para acceder a tus fotos.*"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Don.t allow|No permitir"
+    commands:
+      - tapOn: "Don.t allow|No permitir"
+      - assertVisible: "Sin permiso para acceder a tus fotos. Actívalo en los ajustes del teléfono."
+- runFlow:
+    when:
+      visible: "Photos|Fotos"
+    commands:
+      - back
+
+# Ubicación denegada: la ubicación es opcional.
+- scrollUntilVisible:
+    element:
+      text: "Usar mi ubicación"
+    direction: DOWN
+- tapOn: "Usar mi ubicación"
+- extendedWaitUntil:
+    visible: "Don.t allow|No permitir|Sin permiso de ubicación.*"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Don.t allow|No permitir"
+    commands:
+      - tapOn: "Don.t allow|No permitir"
+- assertVisible: "Sin permiso de ubicación. Puedes escribir el lugar a mano; la ubicación es opcional."
+
+# El formulario sigue disponible para publicar sin foto ni coordenadas.
+- scrollUntilVisible:
+    element:
+      text: "Publicar evento"
+    direction: DOWN
+- assertVisible: "Publicar evento"

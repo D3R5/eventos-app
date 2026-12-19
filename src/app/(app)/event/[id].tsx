@@ -11,6 +11,8 @@ import {
   isPastEvent,
   shareMessage,
 } from '@/features/events/format';
+import { removeEventFromCaches } from '@/features/events/event-cache';
+import { useAttendance } from '@/features/events/use-attendance';
 import { useEvent } from '@/features/events/use-event';
 import { useSession } from '@/features/session/session-provider';
 import { errorMessage } from '@/lib/errors';
@@ -24,8 +26,14 @@ import { Text } from '@/ui/text';
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useSession();
-  const { event, setEvent, status, error, reload } = useEvent(id);
-  const [busy, setBusy] = useState<'attend' | 'delete' | null>(null);
+  const { event, setEvent, status, error, fromCache, reload } = useEvent(id);
+  const [deleting, setDeleting] = useState(false);
+  // Actualización optimista: el hook cambia el estado al instante y revierte si falla.
+  const { toggle: toggleAttendance, busy: attendanceBusy } = useAttendance({
+    event,
+    setEvent,
+    onError: (message) => Alert.alert('No pudimos actualizar tu asistencia', message),
+  });
 
   if (status === 'loading') return <StateView kind="loading" message="Cargando evento…" />;
   if (status === 'error') {
@@ -52,23 +60,7 @@ export default function EventDetailScreen() {
 
   const isOwner = event.ownerId === session?.user.id;
   const past = isPastEvent(event);
-
-  const toggleAttendance = async () => {
-    setBusy('attend');
-    try {
-      const updated = event.isAttending
-        ? await services.events.cancelAttendance(event.id)
-        : await services.events.attend(event.id);
-      setEvent(updated);
-      AccessibilityInfo.announceForAccessibility(
-        updated.isAttending ? 'Te anotaste en el evento.' : 'Ya no asistirás al evento.',
-      );
-    } catch (caught) {
-      Alert.alert('No pudimos actualizar tu asistencia', errorMessage(caught));
-    } finally {
-      setBusy(null);
-    }
-  };
+  const busy = attendanceBusy || deleting;
 
   const share = async () => {
     try {
@@ -86,13 +78,14 @@ export default function EventDetailScreen() {
   };
 
   const remove = async (target: Event) => {
-    setBusy('delete');
+    setDeleting(true);
     try {
       await services.events.delete(target.id);
+      await removeEventFromCaches(session?.user.id ?? null, target.id);
       AccessibilityInfo.announceForAccessibility('Evento eliminado.');
       router.back();
     } catch (caught) {
-      setBusy(null);
+      setDeleting(false);
       Alert.alert('No pudimos eliminar el evento', errorMessage(caught));
     }
   };
@@ -101,6 +94,20 @@ export default function EventDetailScreen() {
     <>
       <Stack.Screen options={{ title: event.category }} />
       <ScrollView contentContainerStyle={styles.content}>
+        {(fromCache || error) && (
+          <View
+            style={styles.cacheBanner}
+            accessibilityLanguage={A11Y_LANGUAGE}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <Text style={styles.cacheBannerText}>
+              {fromCache
+                ? 'Mostrando datos guardados. Se actualizará al recuperar la conexión.'
+                : `No pudimos actualizar el evento. ${error ?? ''}`}
+            </Text>
+          </View>
+        )}
         {event.photoUrl && (
           <Image
             source={{ uri: event.photoUrl }}
@@ -140,8 +147,8 @@ export default function EventDetailScreen() {
             icon={event.isAttending ? 'close-circle-outline' : 'checkmark-circle-outline'}
             variant={event.isAttending ? 'secondary' : 'primary'}
             onPress={toggleAttendance}
-            loading={busy === 'attend'}
-            disabled={busy !== null}
+            loading={attendanceBusy}
+            disabled={busy}
             accessibilityHint={event.isAttending ? 'Quita tu nombre de la lista de asistentes' : 'Te anota en el evento'}
           />
         )}
@@ -153,7 +160,7 @@ export default function EventDetailScreen() {
           <Text style={styles.description}>{event.description}</Text>
         </View>
 
-        <Button label="Compartir" icon="share-social-outline" variant="secondary" onPress={share} disabled={busy !== null} />
+        <Button label="Compartir" icon="share-social-outline" variant="secondary" onPress={share} disabled={busy} />
 
         {isOwner && (
           <View style={styles.ownerActions}>
@@ -167,7 +174,7 @@ export default function EventDetailScreen() {
                 variant="secondary"
                 style={styles.flex}
                 onPress={() => router.push({ pathname: '/event/edit/[id]', params: { id: event.id } })}
-                disabled={busy !== null}
+                disabled={busy}
               />
               <Button
                 label="Eliminar"
@@ -175,8 +182,8 @@ export default function EventDetailScreen() {
                 variant="danger"
                 style={styles.flex}
                 onPress={confirmDelete}
-                loading={busy === 'delete'}
-                disabled={busy !== null}
+                loading={deleting}
+                disabled={busy}
               />
             </View>
           </View>
@@ -205,6 +212,15 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.lg,
     paddingBottom: spacing.xxl * 2,
+  },
+  cacheBanner: {
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+  },
+  cacheBannerText: {
+    fontSize: font.body,
+    color: colors.text,
   },
   photo: {
     width: '100%',

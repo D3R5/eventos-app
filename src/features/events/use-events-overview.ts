@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { services } from '@/services';
 
@@ -23,35 +23,42 @@ export function useEventsOverview(weekStart: Date): EventsOverview {
   const [overview, setOverview] = useState<EventsOverview>(EMPTY);
   const weekKey = dayKey(weekStart);
 
+  const load = useCallback(() => {
+    let active = true;
+    const now = new Date().toISOString();
+    const from = new Date(`${weekKey}T00:00:00`);
+    const to = addDays(from, 7);
+
+    void Promise.allSettled([
+      // 100 es el máximo por página del contrato; alcanza para marcar los días de una semana.
+      services.events.list({ startsFrom: from.toISOString(), startsBefore: to.toISOString(), pageSize: 100 }),
+      services.events.listAttending({ startsFrom: now, pageSize: 1 }),
+      services.events.listCreatedByMe({ startsFrom: now, pageSize: 1 }),
+    ]).then(([week, attending, created]) => {
+      if (!active) return;
+      setOverview({
+        daysWithEvents:
+          week.status === 'fulfilled'
+            ? new Set(week.value.items.map((event) => dayKey(new Date(event.startsAt))))
+            : new Set(),
+        weekCount: week.status === 'fulfilled' ? week.value.total : null,
+        attendingCount: attending.status === 'fulfilled' ? attending.value.total : null,
+        createdCount: created.status === 'fulfilled' ? created.value.total : null,
+      });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [weekKey]);
+
+  // Carga inicial por montaje: al entrar tras el login, el primer foco puede no emitirse.
+  useEffect(() => load(), [load]);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      const now = new Date().toISOString();
-      const from = new Date(`${weekKey}T00:00:00`);
-      const to = addDays(from, 7);
-
-      void Promise.allSettled([
-        // 100 es el máximo por página del contrato; alcanza para marcar los días de una semana.
-        services.events.list({ startsFrom: from.toISOString(), startsBefore: to.toISOString(), pageSize: 100 }),
-        services.events.listAttending({ startsFrom: now, pageSize: 1 }),
-        services.events.listCreatedByMe({ startsFrom: now, pageSize: 1 }),
-      ]).then(([week, attending, created]) => {
-        if (!active) return;
-        setOverview({
-          daysWithEvents:
-            week.status === 'fulfilled'
-              ? new Set(week.value.items.map((event) => dayKey(new Date(event.startsAt))))
-              : new Set(),
-          weekCount: week.status === 'fulfilled' ? week.value.total : null,
-          attendingCount: attending.status === 'fulfilled' ? attending.value.total : null,
-          createdCount: created.status === 'fulfilled' ? created.value.total : null,
-        });
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [weekKey]),
+      return load();
+    }, [load]),
   );
 
   return overview;

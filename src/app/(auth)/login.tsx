@@ -43,6 +43,7 @@ export default function LoginScreen() {
     <AuthLayout title="Inicia sesión" subtitle="Entra con tu cuenta para ver y crear eventos.">
       <TextField
         label="Correo"
+        testID="login-email"
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -57,6 +58,7 @@ export default function LoginScreen() {
       <TextField
         ref={passwordRef}
         label="Contraseña"
+        testID="login-password"
         value={password}
         onChangeText={setPassword}
         error={errors.password}

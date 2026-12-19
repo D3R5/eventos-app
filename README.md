@@ -36,3 +36,24 @@ React Native permite compartir el código de la app entre Android e iOS y utiliz
 Los contratos separan el acceso a datos de la interfaz. El patrón repositorio concentra las operaciones de eventos y los adaptadores en memoria permiten desarrollar en paralelo. La integración prevista usará Supabase Auth para la identidad, PostgreSQL y REST Data API para los eventos y la asistencia, y Storage para las fotos. Las políticas de acceso deberán hacerse cumplir en Supabase.
 
 `.env.example` reserva la URL y la clave publicable de Supabase para esa integración. Los valores `EXPO_PUBLIC_*` forman parte del paquete de la app y son visibles para el cliente. Guarda cualquier configuración local en `.env.local` y mantén las claves de servidor fuera del proyecto.
+
+## Periféricos, caché y pruebas (Enderson)
+
+Módulos añadidos con `npx expo install` (versiones compatibles con SDK 58): `expo-image-picker`, `expo-location`, `expo-image-manipulator` y `@react-native-async-storage/async-storage`. Los permisos de cámara, fotos y ubicación se declaran con los plugins en `app.json`, que también fija `ios.bundleIdentifier` y `android.package` para compilaciones propias y Maestro.
+
+| Archivo | Rol |
+| --- | --- |
+| `src/features/events/event-attachments.tsx` | Cámara, galería, vista previa, permisos, compresión y GPS en el formulario. |
+| `src/lib/image-compressor.ts` | Redimensiona (máx. 1280 px) y recomprime a JPEG (0,7) antes de subir. |
+| `src/lib/photo.ts` | Subida diferida al guardar: reemplaza la URI local por el `photoPath` del contrato. |
+| `src/lib/retry.ts` | Reintentos con backoff exponencial; no reintenta `ServiceError` ni operaciones no idempotentes. |
+| `src/lib/cache.ts` | Caché JSON en AsyncStorage, con namespace por usuario. |
+| `src/features/events/event-cache.ts` | Claves y actualización de la caché de eventos. |
+| `src/features/events/use-event-list.ts` / `use-event.ts` | Listado y detalle con caché primero, revalidación y reintentos. |
+| `src/features/events/use-attendance.ts` | Asistencia optimista con reversión y bloqueo de doble pulsación. |
+| `src/hooks/useEvents.ts` | Hook reutilizable: listado paginado + mutaciones con caché y reintentos. |
+| `.maestro/` | Flujos E2E: login, credenciales inválidas, crear evento (foto + GPS), asistir y permisos denegados. |
+
+La caché es una copia local de lectura: permite abrir listas y detalles sin conexión y muestra el aviso «Mostrando datos guardados», pero **no sincroniza** cambios. Con los servicios simulados, los datos en memoria se reinician al cerrar la app, así que una mutación sobre un evento cacheado puede fallar y se revierte; al cerrar sesión se borra la caché del usuario.
+
+Para E2E se necesita Maestro CLI y una compilación/emulador (`npm run test:e2e`). Los flujos usan `com.eventosapp.mobile`; con Expo Go hay que cambiar el `appId` a `host.exp.exponent` y abrir el enlace de la app. En Android 13+ «Galería» abre el selector de fotos del sistema y no requiere permiso global de fotos; en versiones anteriores se solicita el permiso. El CI de `.github/workflows/ci.yml` ejecuta `npm ci`, `npm run check` y `npm run check:contrast` en cada push/PR; `.github/workflows/e2e-android.yml` levanta un emulador Android y corre Maestro bajo demanda (`workflow_dispatch`). El informe técnico con los resultados de la ejecución en emulador está en [docs/INFORME_ENDERSON.md](docs/INFORME_ENDERSON.md).
