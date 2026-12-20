@@ -1,6 +1,6 @@
 # Eventos
 
-Base móvil para gestionar eventos con React Native, Expo, Expo Router y TypeScript estricto. La fase 1 contiene contratos y servicios simulados en memoria. Se puede iniciar el proyecto sin una cuenta de Supabase ni variables de entorno.
+Base móvil para gestionar eventos con React Native, Expo, Expo Router y TypeScript estricto. La app puede usar Supabase o los servicios simulados en memoria.
 
 ## Inicio local
 
@@ -24,7 +24,9 @@ En la terminal de vs code o en powershell, usa `npm.cmd` si la política de ejec
 | `src/features/` | Pantallas y lógica de interfaz por funcionalidad (eventos, sesión). |
 | `src/ui/` | Tema visual y componentes reutilizables accesibles. |
 | `src/contracts/` | Tipos, interfaces y errores compartidos. |
-| `src/services/` | Punto de importación de los servicios y adaptadores simulados. |
+| `src/auth/` | Proveedor de autenticación y acceso a la sesión desde React. |
+| `src/services/` | Punto de importación de los servicios y adaptadores de Supabase y mocks. |
+| `supabase/migrations/` | Esquema PostgreSQL, RLS y configuración del bucket de fotos. |
 | `docs/` | Enunciado, división del equipo y documentación de los contratos. |
 
 Consulta [el contrato de la API](docs/API_CONTRACT.md) para copiar ejemplos y probar con la cuenta ficticia.
@@ -33,9 +35,11 @@ Consulta [el contrato de la API](docs/API_CONTRACT.md) para copiar ejemplos y pr
 
 React Native permite compartir el código de la app entre Android e iOS y utilizar componentes nativos. Expo facilita el arranque y la integración de módulos móviles para cámara y ubicación. TypeScript permite que pantallas, hooks y servicios compartan los mismos tipos. Expo Router define las rutas en el sistema de archivos. [Documentación de Expo Router](https://docs.expo.dev/router/introduction/).
 
-Los contratos separan el acceso a datos de la interfaz. El patrón repositorio concentra las operaciones de eventos y los adaptadores en memoria permiten desarrollar en paralelo. La integración prevista usará Supabase Auth para la identidad, PostgreSQL y REST Data API para los eventos y la asistencia, y Storage para las fotos. Las políticas de acceso deberán hacerse cumplir en Supabase.
+Los contratos separan el acceso a datos de la interfaz. El repositorio concentra las operaciones de eventos y los mocks permiten desarrollar en paralelo. Supabase Auth administra la identidad. PostgreSQL y la API REST gestionan eventos y asistencias, y Storage guarda las fotos. Supabase aplica las políticas de acceso.
 
-`.env.example` reserva la URL y la clave publicable de Supabase para esa integración. Los valores `EXPO_PUBLIC_*` forman parte del paquete de la app y son visibles para el cliente. Guarda cualquier configuración local en `.env.local` y mantén las claves de servidor fuera del proyecto.
+Para activar Supabase, aplica las migraciones siguiendo la [guía de configuración](docs/SUPABASE_SETUP.md), copia `.env.example` a `.env.local` y completa la URL HTTPS y la clave publicable. Reinicia Expo después de cambiar esos valores. Si dejas ambos vacíos, arrancan los mocks. Los valores `EXPO_PUBLIC_*` son visibles en el paquete de la app. Mantén las claves de servidor fuera del proyecto.
+
+`npm test` ejecuta las pruebas unitarias de los servicios y las pruebas con mocks. La [guía de pruebas de Supabase](docs/PRUEBAS_DIEGO.md) explica cómo verificar la integración real.
 
 ## Periféricos, caché y pruebas (Enderson)
 

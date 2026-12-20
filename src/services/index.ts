@@ -2,6 +2,10 @@ import type { AuthService, EventRepository, ImageStorage } from '../contracts';
 import { createMockAuth } from './mock/auth';
 import { createMockEvents } from './mock/events';
 import { createMockStorage } from './mock/storage';
+import { createSupabaseAuth } from './supabase/auth';
+import { supabase } from './supabase/client';
+import { createSupabaseEvents } from './supabase/events';
+import { createSupabaseStorage } from './supabase/photos';
 
 export interface AppServices {
   auth: AuthService;
@@ -16,4 +20,8 @@ export function createMockServices(): AppServices {
   return { auth, events, storage };
 }
 
-export const services: AppServices = createMockServices();
+export const services: AppServices = supabase ? {
+  auth: createSupabaseAuth(supabase),
+  events: createSupabaseEvents(supabase),
+  storage: createSupabaseStorage(supabase),
+} : createMockServices();
