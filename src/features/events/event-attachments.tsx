@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { AccessibilityInfo, Image, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Image, Platform, StyleSheet, View } from 'react-native';
 
 import { compressEventImage } from '@/lib/image-compressor';
 import { isLocalImageUri } from '@/lib/photo';
@@ -20,8 +20,23 @@ type EventAttachmentsProps = {
 };
 
 type PhotoSource = 'camera' | 'library';
+type LocationAction = 'search' | 'gps';
 
 const LOCATION_TIMEOUT_MS = 15_000;
+
+/** Dirección legible de unas coordenadas, con el servicio de mapas del teléfono. */
+async function describeCoordinates(latitude: number, longitude: number): Promise<string | null> {
+  try {
+    const [place] = await withTimeout(Location.reverseGeocodeAsync({ latitude, longitude }), LOCATION_TIMEOUT_MS);
+    if (!place) return null;
+    if (place.formattedAddress) return place.formattedAddress;
+    const street = [place.street, place.streetNumber].filter(Boolean).join(' ');
+    const parts = [place.name !== street ? place.name : null, street || null, place.city].filter(Boolean);
+    return parts.length > 0 ? parts.join(', ') : null;
+  } catch {
+    return null;
+  }
+}
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -49,7 +64,10 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
  */
 export function EventAttachments({ values, update, existingPhotoUrl }: EventAttachmentsProps) {
   const [photoBusy, setPhotoBusy] = useState<PhotoSource | null>(null);
-  const [locationBusy, setLocationBusy] = useState(false);
+  const [locationBusy, setLocationBusy] = useState<LocationAction | null>(null);
+  // Dirección encontrada y texto de «Lugar» con el que se ubicó, para avisar si después cambia.
+  const [foundAddress, setFoundAddress] = useState<string | null>(null);
+  const [locatedFor, setLocatedFor] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
 
@@ -60,6 +78,7 @@ export function EventAttachments({ values, update, existingPhotoUrl }: EventAtta
       : null;
   const hasPhoto = values.photoPath !== null;
   const coordinates = values.coordinates;
+  const stale = coordinates !== null && locatedFor !== null && values.location.trim() !== locatedFor;
 
   const applyPhoto = async (source: PhotoSource) => {
     if (photoBusy !== null) return;
@@ -113,10 +132,57 @@ export function EventAttachments({ values, update, existingPhotoUrl }: EventAtta
     AccessibilityInfo.announceForAccessibility('Foto quitada.');
   };
 
+  const showLocationError = (message: string) => {
+    setLocationError(message);
+    AccessibilityInfo.announceForAccessibility(message);
+  };
+
+  /**
+   * Busca en el mapa el lugar escrito en «Lugar» (geocodificación del sistema:
+   * Apple Maps en iOS, Google en Android). No necesita clave ni cuenta.
+   */
+  const locatePlace = async () => {
+    if (locationBusy) return;
+    const query = values.location.trim();
+    setLocationError(null);
+    if (!query) {
+      showLocationError('Escribe primero el lugar, por ejemplo «Teatro Municipal, Santiago».');
+      return;
+    }
+    setLocationBusy('search');
+    try {
+      // En Android, la geocodificación del sistema exige el permiso de ubicación.
+      if (Platform.OS === 'android') {
+        const permission = await Location.requestForegroundPermissionsAsync();
+        if (!permission.granted) {
+          showLocationError('Sin permiso de ubicación. Puedes escribir el lugar a mano; la ubicación es opcional.');
+          return;
+        }
+      }
+      const [result] = await withTimeout(Location.geocodeAsync(query), LOCATION_TIMEOUT_MS);
+      if (!result) {
+        showLocationError(`No encontramos «${query}» en el mapa. Prueba agregando la ciudad o la dirección.`);
+        return;
+      }
+      const address = await describeCoordinates(result.latitude, result.longitude);
+      update({ coordinates: { latitude: result.latitude, longitude: result.longitude } });
+      setFoundAddress(address);
+      setLocatedFor(query);
+      AccessibilityInfo.announceForAccessibility(
+        address ? `Lugar encontrado: ${address}. Revisa que sea el correcto.` : 'Lugar encontrado en el mapa.',
+      );
+    } catch {
+      showLocationError('No pudimos buscar el lugar. Revisa tu conexión e inténtalo de nuevo.');
+    } finally {
+      setLocationBusy(null);
+    }
+  };
+
+  /** Usa la posición actual del teléfono: sirve cuando se crea el evento estando en el lugar. */
   const applyLocation = async () => {
     if (locationBusy) return;
     setLocationError(null);
-    setLocationBusy(true);
+    setLocationBusy('gps');
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
       if (!permission.granted) {
@@ -144,24 +210,27 @@ export function EventAttachments({ values, update, existingPhotoUrl }: EventAtta
         return;
       }
 
-      update({
-        coordinates: {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        },
-      });
-      AccessibilityInfo.announceForAccessibility('Ubicación agregada.');
+      const { latitude, longitude } = position.coords;
+      const address = await describeCoordinates(latitude, longitude);
+      // Si «Lugar» está vacío, se completa con la dirección encontrada.
+      const location = values.location.trim() || address || '';
+      update(location !== values.location ? { coordinates: { latitude, longitude }, location } : { coordinates: { latitude, longitude } });
+      setFoundAddress(address);
+      setLocatedFor(location.trim());
+      AccessibilityInfo.announceForAccessibility(address ? `Ubicación agregada: ${address}.` : 'Ubicación agregada.');
     } catch {
       const message = 'No pudimos obtener tu ubicación. Inténtalo de nuevo o escribe el lugar a mano.';
       setLocationError(message);
       AccessibilityInfo.announceForAccessibility(message);
     } finally {
-      setLocationBusy(false);
+      setLocationBusy(null);
     }
   };
 
   const removeLocation = () => {
     setLocationError(null);
+    setFoundAddress(null);
+    setLocatedFor(null);
     update({ coordinates: null });
     AccessibilityInfo.announceForAccessibility('Ubicación quitada.');
   };
@@ -221,24 +290,43 @@ export function EventAttachments({ values, update, existingPhotoUrl }: EventAtta
       <View style={styles.divider} />
 
       <View style={styles.block}>
-        <Text style={styles.label}>Ubicación del evento</Text>
+        <Text style={styles.label}>Ubicación en el mapa</Text>
+        {coordinates && foundAddress && (
+          <Text style={styles.address} accessibilityLanguage={A11Y_LANGUAGE}>
+            {foundAddress}
+          </Text>
+        )}
         {coordinates && (
           <Text
-            style={styles.coords}
+            style={foundAddress ? styles.hint : styles.coords}
             accessibilityLanguage={A11Y_LANGUAGE}
             accessibilityLabel={`Ubicación registrada: latitud ${coordinates.latitude.toFixed(5)}, longitud ${coordinates.longitude.toFixed(5)}`}
           >
             {`Latitud ${coordinates.latitude.toFixed(5)}, longitud ${coordinates.longitude.toFixed(5)}`}
           </Text>
         )}
+        {stale && (
+          <Text style={styles.warning} accessibilityLanguage={A11Y_LANGUAGE} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            Cambiaste el lugar: vuelve a buscarlo para actualizar el mapa.
+          </Text>
+        )}
         <Button
-          label={coordinates ? 'Actualizar ubicación' : 'Usar mi ubicación'}
-          icon="location-outline"
+          label="Buscar el lugar en el mapa"
+          icon="search-outline"
           variant="secondary"
+          onPress={() => void locatePlace()}
+          loading={locationBusy === 'search'}
+          disabled={locationBusy !== null}
+          accessibilityHint="Busca en el mapa la dirección escrita en el campo Lugar"
+        />
+        <Button
+          label="Usar mi ubicación"
+          icon="locate-outline"
+          variant="ghost"
           onPress={() => void applyLocation()}
-          loading={locationBusy}
-          disabled={locationBusy}
-          accessibilityHint="Obtiene tu ubicación actual con el GPS del teléfono"
+          loading={locationBusy === 'gps'}
+          disabled={locationBusy !== null}
+          accessibilityHint="Usa tu posición actual con el GPS; sirve si ya estás en el lugar del evento"
         />
         {coordinates && (
           <Button
@@ -246,10 +334,14 @@ export function EventAttachments({ values, update, existingPhotoUrl }: EventAtta
             icon="close-circle-outline"
             variant="ghost"
             onPress={removeLocation}
-            disabled={locationBusy}
+            disabled={locationBusy !== null}
           />
         )}
-        {!coordinates && <Text style={styles.hint}>Opcional. Se guarda como latitud y longitud del evento.</Text>}
+        {!coordinates && (
+          <Text style={styles.hint}>
+            Opcional. Busca la dirección escrita en «Lugar», o usa tu ubicación si ya estás ahí.
+          </Text>
+        )}
         {locationError && (
           <Text style={styles.error} accessibilityLanguage={A11Y_LANGUAGE} accessibilityRole="alert" accessibilityLiveRegion="polite">
             {locationError}
@@ -292,6 +384,19 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: font.caption,
     color: colors.textMuted,
+  },
+  address: {
+    fontSize: font.body,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  warning: {
+    fontSize: font.caption,
+    fontWeight: '600',
+    color: colors.text,
+    backgroundColor: colors.primarySoft,
+    padding: spacing.sm,
+    borderRadius: radius.sm,
   },
   coords: {
     fontSize: font.body,

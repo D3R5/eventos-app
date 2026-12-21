@@ -67,6 +67,10 @@ Punto de integración: `EventForm` ya exponía `renderAttachments(values, update
 
 ---
 
+### Ubicación del lugar del evento (agregado por Ezequiel)
+
+Al probar en el teléfono se vio que «Usar mi ubicación» guarda dónde está quien crea el evento, no dónde será. Por eso se agregó **«Buscar el lugar en el mapa»**: toma el texto de «Lugar», lo convierte en coordenadas con `Location.geocodeAsync` (el servicio de mapas del sistema: Apple Maps en iOS, Google en Android, sin clave ni cuenta) y muestra la dirección encontrada con `Location.reverseGeocodeAsync` para que el usuario confirme que es la correcta. Si después se cambia el texto de «Lugar», se avisa que hay que volver a buscarlo. «Usar mi ubicación» se mantiene para cuando el evento se crea estando en el lugar, y ahora completa «Lugar» con la dirección si estaba vacío. En el detalle, «Ver en el mapa» abre esas coordenadas en la app de mapas.
+
 ## 4. Optimización (criterio 9)
 
 ### Caché local y funcionamiento sin conexión
