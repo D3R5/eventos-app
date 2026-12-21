@@ -22,6 +22,12 @@
         {
           "locationWhenInUsePermission": "La app usa tu ubicación para registrar dónde será el evento."
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "La app usa tu calendario para guardar los eventos a los que asistirás."
+        }
       ]
     ],
     "ios": {

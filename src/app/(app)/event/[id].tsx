@@ -11,6 +11,7 @@ import {
   isPastEvent,
   shareMessage,
 } from '@/features/events/format';
+import { addEventToCalendar, openEventInMaps } from '@/features/events/device-actions';
 import { removeEventFromCaches } from '@/features/events/event-cache';
 import { useAttendance } from '@/features/events/use-attendance';
 import { useEvent } from '@/features/events/use-event';
@@ -61,6 +62,26 @@ export default function EventDetailScreen() {
   const isOwner = event.ownerId === session?.user.id;
   const past = isPastEvent(event);
   const busy = attendanceBusy || deleting;
+
+  const openMaps = async () => {
+    try {
+      await openEventInMaps(event);
+    } catch {
+      Alert.alert('No pudimos abrir el mapa', 'Revisa que tengas una app de mapas instalada.');
+    }
+  };
+
+  const addToCalendar = async () => {
+    try {
+      const result = await addEventToCalendar(event);
+      if (result === 'saved') AccessibilityInfo.announceForAccessibility('Evento agregado a tu calendario.');
+    } catch {
+      Alert.alert(
+        'No pudimos abrir el calendario',
+        'Revisa que la app tenga permiso para usar el calendario en los ajustes del teléfono.',
+      );
+    }
+  };
 
   const share = async () => {
     try {
@@ -131,7 +152,20 @@ export default function EventDetailScreen() {
         <View style={styles.card}>
           <InfoRow icon="calendar-outline" title={formatLongDay(event.startsAt)} detail={formatTimeRange(event.startsAt, event.endsAt)} />
           <View style={styles.divider} />
-          <InfoRow icon="location-outline" title={event.location} />
+          <InfoRow
+            icon="location-outline"
+            title={event.location}
+            detail={event.coordinates ? 'Ubicación guardada con GPS' : undefined}
+          />
+          {event.coordinates && (
+            <Button
+              label="Ver en el mapa"
+              icon="map-outline"
+              variant="ghost"
+              onPress={() => void openMaps()}
+              accessibilityHint="Abre la app de mapas en la ubicación del evento"
+            />
+          )}
           <View style={styles.divider} />
           <InfoRow
             icon="people-outline"
@@ -160,7 +194,28 @@ export default function EventDetailScreen() {
           <Text style={styles.description}>{event.description}</Text>
         </View>
 
-        <Button label="Compartir" icon="share-social-outline" variant="secondary" onPress={share} disabled={busy} />
+        <View style={styles.row}>
+          <Button
+            label="Compartir"
+            icon="share-social-outline"
+            variant="secondary"
+            style={styles.flex}
+            onPress={share}
+            disabled={busy}
+          />
+          {!past && (
+            <Button
+              label="Calendario"
+              icon="calendar-outline"
+              variant="secondary"
+              style={styles.flex}
+              onPress={() => void addToCalendar()}
+              disabled={busy}
+              accessibilityLabel="Agregar a mi calendario"
+              accessibilityHint="Abre el calendario del teléfono con los datos del evento"
+            />
+          )}
+        </View>
 
         {isOwner && (
           <View style={styles.ownerActions}>

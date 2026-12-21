@@ -73,7 +73,7 @@ name: Crear evento con foto y ubicación
 
 # 5) Foto desde la galería (imagen precargada con addMedia).
 - addMedia:
-    - docs/capturas/01-eventos.jpg
+    - docs/capturas/interfaz/01-eventos.jpg
 - scrollUntilVisible:
     element:
       text: "Galería"
