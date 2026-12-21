@@ -1,12 +1,12 @@
-# Informe — Periféricos, optimización y pruebas
+# Periféricos, optimización y pruebas
 
-**Responsable:** Enderson · **Criterios:** 3 (periféricos), 7 (optimización) y 9 (pruebas) · 32 puntos
+**Responsable:** Enderson Torres · **Criterios de la rúbrica:** 3 (comparación de frameworks), 7 (periféricos) y 9 (optimización), más las pruebas automatizadas
 
 Este documento describe lo que se implementó realmente en `eventos-app`. Los resultados de ejecución se indican al final; lo que no se pudo ejecutar en este entorno queda marcado como pendiente de evidencia.
 
 ---
 
-## 1. Comparación de frameworks
+## 1. Comparación de frameworks (criterio 3)
 
 | Criterio | React Native + Expo | Flutter | Desarrollo nativo (Kotlin/Swift) |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ Este documento describe lo que se implementó realmente en `eventos-app`. Los re
 
 ---
 
-## 3. Integración de periféricos (criterio 3)
+## 3. Integración de periféricos (criterio 7)
 
 Punto de integración: `EventForm` ya exponía `renderAttachments(values, update)`; se creó `src/features/events/event-attachments.tsx` y se conectó en `src/app/(app)/event/new.tsx` y `src/app/(app)/event/edit/[id].tsx`. No se modificó `EventFormValues` ni los contratos.
 
@@ -67,7 +67,7 @@ Punto de integración: `EventForm` ya exponía `renderAttachments(values, update
 
 ---
 
-## 4. Optimización (criterio 7)
+## 4. Optimización (criterio 9)
 
 ### Caché local y funcionamiento sin conexión
 
@@ -105,7 +105,7 @@ Descrita en la sección 3: máximo 1280 px de lado mayor y JPEG al 70 %, lo que 
 
 ---
 
-## 5. Estrategia de pruebas (criterio 9)
+## 5. Estrategia de pruebas
 
 ### Verificación estática y de proyecto
 

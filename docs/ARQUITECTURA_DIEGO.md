@@ -2,7 +2,7 @@
 
 **Diego Rivera · Criterios 1, 2 y 8**
 
-Este documento explica la base móvil, los patrones aplicados y la comunicación con Supabase. El enunciado original solicita Ionic. La autorización comunicada por el equipo permite utilizar React Native, Expo y TypeScript con una justificación técnica. La división asigna a Diego la arquitectura, la seguridad y el acceso a datos. El diseño de pantallas, el uso de periféricos y las pruebas E2E pertenecen a las demás partes del informe. [Enunciado, páginas 1 a 4](Examen%20transversal_código%20%282%29.pdf) · [División del equipo](DIVISION_EQUIPO.md).
+Este documento explica la base móvil, los patrones aplicados y la comunicación con Supabase. El enunciado original solicita Ionic. La autorización comunicada por el equipo permite utilizar React Native, Expo y TypeScript con una justificación técnica. La división asigna a Diego la arquitectura, la seguridad y el acceso a datos. El diseño de pantallas, el uso de periféricos y las pruebas E2E pertenecen a las demás partes del informe. [Enunciado, páginas 1 a 4](Examen%20transversal_código%20%282%29.pdf) · [División del equipo](../README.md#integrantes).
 
 ## Criterio 1. Fundamentos y arquitectura del framework
 

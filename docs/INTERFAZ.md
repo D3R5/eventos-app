@@ -6,7 +6,7 @@ Parte de Ezequiel (criterios 4, 5 y 6 de la rúbrica). La interfaz funciona hoy 
 
 | Eventos | Detalle | Formulario con errores | VoiceOver |
 |:---:|:---:|:---:|:---:|
-| <img src="capturas/01-eventos.jpg" width="200" alt="Pestaña Eventos con resumen, tira de días, búsqueda, filtros y lista agrupada por día"> | <img src="capturas/02-detalle-evento.jpg" width="200" alt="Detalle de un evento propio con Cancelar asistencia, Compartir, Editar y Eliminar"> | <img src="capturas/03-formulario-errores.jpg" width="200" alt="Formulario de nuevo evento con mensajes de error bajo la categoría y el lugar"> | <img src="capturas/04-voiceover.jpg" width="200" alt="Lista de eventos con el foco de VoiceOver sobre una tarjeta"> |
+| <img src="capturas/interfaz/01-eventos.jpg" width="200" alt="Pestaña Eventos con resumen, tira de días, búsqueda, filtros y lista agrupada por día"> | <img src="capturas/interfaz/02-detalle-evento.jpg" width="200" alt="Detalle de un evento propio con Cancelar asistencia, Compartir, Editar y Eliminar"> | <img src="capturas/interfaz/03-formulario-errores.jpg" width="200" alt="Formulario de nuevo evento con mensajes de error bajo la categoría y el lugar"> | <img src="capturas/interfaz/04-voiceover.jpg" width="200" alt="Lista de eventos con el foco de VoiceOver sobre una tarjeta"> |
 
 ## Navegación (Expo Router)
 
@@ -23,7 +23,7 @@ src/app/
     │   ├── mine.tsx         Mis eventos: «Creados por mí» y «Asistiré»
     │   └── profile.tsx      Perfil: datos, contadores y cerrar sesión
     └── event/
-        ├── [id].tsx         Detalle: asistir/cancelar, compartir, editar y eliminar (dueño)
+        ├── [id].tsx         Detalle: asistir/cancelar, ver en el mapa, agregar al calendario, compartir, editar y eliminar (dueño)
         ├── new.tsx          Crear evento (modal)
         └── edit/[id].tsx    Editar evento (modal, solo dueño)
 ```
