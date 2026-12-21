@@ -11,7 +11,7 @@ Aplicación móvil para crear, buscar y asistir a eventos, hecha con **React Nat
 - **Eventos:** crear, editar y eliminar (solo el organizador), con categoría, fecha y hora, lugar, foto y ubicación GPS.
 - **Asistencia:** «Asistiré» y «Cancelar asistencia», con contador de asistentes.
 - **Explorar:** resumen de la semana, tira de días, búsqueda, filtros por fecha y categoría, lista paginada y agrupada por día; pestaña «Mis eventos» y perfil.
-- **Periféricos:** cámara y galería con compresión de la foto, GPS para guardar la ubicación, «Ver en el mapa» y «Agregar a mi calendario».
+- **Periféricos:** cámara y galería con compresión de la foto; ubicación del evento buscando la dirección escrita en el mapa o con el GPS si ya estás en el lugar; «Ver en el mapa» y «Agregar a mi calendario».
 - **Sin conexión:** caché local por usuario, asistencia instantánea con reversión si falla y reintentos automáticos.
 - **Seguridad:** políticas RLS en PostgreSQL; cada usuario solo puede modificar lo suyo. Ninguna clave secreta en la app.
 - **Accesibilidad:** WCAG 2.2 nivel AA, probada con VoiceOver.

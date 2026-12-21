@@ -155,7 +155,7 @@ export default function EventDetailScreen() {
           <InfoRow
             icon="location-outline"
             title={event.location}
-            detail={event.coordinates ? 'Ubicación guardada con GPS' : undefined}
+            detail={event.coordinates ? 'Disponible en el mapa' : undefined}
           />
           {event.coordinates && (
             <Button
